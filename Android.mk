@@ -3,7 +3,7 @@ LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 LOCAL_MODULE := MapTeleport
 LOCAL_SRC_FILES := main.cpp
-LOCAL_C_INCLUDES := $(LOCAL_PATH) $(LOCAL_PATH)/structs $(LOCAL_PATH)/aml
+LOCAL_C_INCLUDES := $(LOCAL_PATH) $(LOCAL_PATH)/aml
 LOCAL_CFLAGS := -O2 -std=c++17 -fvisibility=hidden
 
 ifeq ($(TARGET_ARCH_ABI),armeabi-v7a)

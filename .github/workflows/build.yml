@@ -13,12 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Clone AML & GTASA Structs
+      - name: Clone AML & SAUtils header
         run: |
           git clone --depth 1 https://github.com/RusJJ/AndroidModLoader.git ./aml_repo
           mkdir -p ./aml
           cp -r ./aml_repo/mod ./aml/mod
-          git clone --depth 1 https://github.com/RusJJ/GTASAAndroid_Structs.git ./structs
+          curl -sSL https://github.com/AndroidModLoader/SAUtils/raw/main/isautils.h -o ./isautils.h
 
       - name: Setup Android NDK (r24)
         uses: nttld/setup-ndk@v1
