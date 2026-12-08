@@ -1,5 +1,6 @@
 #include <mod/amlmod.h>
-#include <mod/logger.h>
+#include <android/log.h>
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "MapTeleport", __VA_ARGS__)
 #include <ctime>
 #include <cstdint>
 #include "isautils.h"
@@ -90,7 +91,7 @@ static void DoTeleport(const CVector& targetPos)
 
     CALLSCM(RESTORE_CAMERA_JUMPCUT);
     CALLSCM(PLAY_SOUND, 0.0f, 0.0f, 0.0f, 1058);
-    logger->Info("Teleported to (%.2f, %.2f, %.2f)", pos.x, pos.y, pos.z);
+    LOGI("Teleported to (%.2f, %.2f, %.2f)", pos.x, pos.y, pos.z);
 }
 
 DECL_HOOK(int, SetCoordBlip, int type, CVector posn, unsigned int color, int display, char* scriptName)
@@ -108,7 +109,7 @@ DECL_HOOK(int, SetCoordBlip, int type, CVector posn, unsigned int color, int dis
         {
             g_bPendingTeleport = true;
             g_TeleportPos = posn;
-            logger->Info("Double-tap (clear->place) queued teleport to (%.2f, %.2f)", posn.x, posn.y);
+            LOGI("Double-tap (clear->place) queued teleport to (%.2f, %.2f)", posn.x, posn.y);
         }
     }
     return handle;
@@ -125,7 +126,7 @@ DECL_HOOKv(ClearBlip, int blipIdx)
             {
                 g_bPendingTeleport = true;
                 g_TeleportPos = g_LastTargetPos;
-                logger->Info("Double-tap (place->clear) queued teleport to (%.2f, %.2f)", g_TeleportPos.x, g_TeleportPos.y);
+                LOGI("Double-tap (place->clear) queued teleport to (%.2f, %.2f)", g_TeleportPos.x, g_TeleportPos.y);
             }
             g_LastClearTimeMs = now;
         }
@@ -146,12 +147,11 @@ DECL_HOOKv(PreRenderEnd)
 
 extern "C" void OnModLoad()
 {
-    logger->SetTag("MapTeleport");
 
     sautils = (ISAUtils*)GetInterface("SAUtils");
     if (!sautils)
     {
-        logger->Error("SAUtils interface not found!");
+        LOGI("SAUtils interface not found!");
         return;
     }
 
@@ -159,7 +159,7 @@ extern "C" void OnModLoad()
     hGTASA = aml->GetLibHandle("libGTASA.so");
     if (!pGTASA || !hGTASA)
     {
-        logger->Error("Failed to find libGTASA.so!");
+        LOGI("Failed to find libGTASA.so!");
         return;
     }
 
@@ -172,5 +172,5 @@ extern "C" void OnModLoad()
     HOOK(ClearBlip, aml->GetSym(hGTASA, "_ZN6CRadar9ClearBlipEi"));
     HOOKPLT(PreRenderEnd, pGTASA + BYBIT(0x6737EC, 0x845EC8));
 
-    logger->Info("MapTeleport loaded successfully!");
+    LOGI("MapTeleport loaded successfully!");
 }
